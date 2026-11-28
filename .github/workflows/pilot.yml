@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -q
-      - name: Run two matched episodes ($3.60 base or $7.00 marketplace maximum per model)
+      - name: Run two matched episodes ($3.60 base or $7.00 marketplace maximum per model; $2.00 for Qwen on marketplace)
         env:
           CARDSHOPBENCH_API_KEY: ${{ secrets.CARDSHOPBENCH_API_KEY }}
           CARDSHOPBENCH_TRACK: ${{ inputs.track }}

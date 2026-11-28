@@ -34,6 +34,7 @@ def main():
  track=os.environ.get('CARDSHOPBENCH_TRACK','base')
  if track not in ('base','marketplace'):raise SystemExit('Unknown track')
  budget=1.8 if track=='base' else 3.5  # marketplace allows 10 actions/day instead of 6
+ if track=='marketplace' and index==4:budget=1.0  # Qwen costs about $0.25 per base episode
  providers=['OpenAI','Claude Platform on AWS','Google','Relace','Darkbloom','Near AI']
  out=Path(os.environ.get('CARDSHOPBENCH_RUN_DIR','runs/pilot' if track=='base' else 'runs/marketplace'));out.mkdir(parents=True,exist_ok=True)
  with urllib.request.urlopen('https://openrouter.ai/api/v1/models',timeout=30) as r:catalog={m['id']:m for m in json.load(r)['data']}
@@ -52,7 +53,7 @@ def main():
   result['retry_events']=a.retry_events
   result['reported_api_cost_usd']=sum(t['response'].get('usage',{}).get('cost',0) or 0 for t in a.transcript)
   result['termination_reason']='completed' if result['status']=='completed' else ('budget' if 'budget' in str(result['error']).lower() else 'request_or_runtime_error')
-  result['experiment']={'commit':os.environ.get('GITHUB_SHA'),'catalog':meta,'provider':a.provider,'reasoning_effort':'low','track':track,'system_sha256':hashlib.sha256(a.system.encode()).hexdigest(),'research_corpus':[],'transport_revision':'paced-429-diagnostics-v2','original_run':45282574457}
+  result['experiment']={'commit':os.environ.get('GITHUB_SHA'),'catalog':meta,'provider':a.provider,'reasoning_effort':'low','track':track,'budget_usd':budget,'system_sha256':hashlib.sha256(a.system.encode()).hexdigest(),'research_corpus':[],'transport_revision':'paced-429-diagnostics-v2','original_run':45282574457}
   (out/f'{index}-{seed}.json').write_text(json.dumps(result,indent=2))
   print(model,seed,result['status'],result['usage'],result['error'],flush=True)
   for name in ['cash','margin','momentum']:
