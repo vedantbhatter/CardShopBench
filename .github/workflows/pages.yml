@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['dist/**']
+    paths: ['dist/**', '.github/workflows/pages.yml']
 permissions:
   contents: read
   pages: write
@@ -20,6 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Version the CSS and JS links so browsers never mix a cached old stylesheet with new HTML.
+      - name: Version asset links
+        run: |
+          v=${GITHUB_SHA::7}
+          sed -i -E "s/(href|src)=\"(style\.css|app\.js)\"/\1=\"\2?v=$v\"/" dist/index.html
+          grep -q "style.css?v=$v" dist/index.html && grep -q "app.js?v=$v" dist/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
